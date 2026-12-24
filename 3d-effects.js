@@ -4,7 +4,6 @@
    This standalone ES module orchestrates premium high-fidelity 3D WebGL scenes:
      1. Hero Scene       -> Professional Workstation / 3D Asset via GLTFLoader
      2. Tech Stack Scene -> Mathematical non-overlapping 3D Tech Sphere Matrix
-     3. Contact Scene    -> Cinematic Morphing Cyber Mesh Core
    ========================================================================== */
 
 import * as THREE from 'three';
@@ -611,90 +610,12 @@ function initTechStackScene() {
 }
 
 /* ==========================================================================
-   3. CONTACT SCENE — Cinematic Morphing Cyber Mesh Core
-   ========================================================================== */
-function initContactScene() {
-  const canvas = document.getElementById('contact-canvas');
-  if (!canvas) return;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-  camera.position.set(0, 0, 5.5);
-
-  const renderer = createPremiumRenderer(canvas);
-  setupPremiumLighting(scene, new THREE.Vector3(0, 0, 0));
-
-  // High-fidelity TorusKnot wireframe mesh for a mesmerizing continuous slow-morph
-  const knotGeo = new THREE.TorusKnotGeometry(1.4, 0.45, 128, 32, 2, 3);
-  const knotMat = new THREE.MeshStandardMaterial({
-    color: 0x8b5cf6,
-    emissive: 0x3b82f6,
-    emissiveIntensity: 0.4,
-    roughness: 0.1,
-    metalness: 0.9,
-    wireframe: true
-  });
-  const cyberKnot = new THREE.Mesh(knotGeo, knotMat);
-  scene.add(cyberKnot);
-
-  // Inner floating smooth energy orb
-  const orbGeo = new THREE.SphereGeometry(0.9, 64, 64);
-  const orbMat = new THREE.MeshStandardMaterial({
-    color: 0xd946ef,
-    roughness: 0.1,
-    metalness: 0.95,
-    transparent: true,
-    opacity: 0.25
-  });
-  const energyOrb = new THREE.Mesh(orbGeo, orbMat);
-  scene.add(energyOrb);
-
-  const controls = new OrbitControls(camera, canvas);
-  controls.enableZoom = false;
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.05;
-  controls.enablePan = false;
-  controls.autoRotate = true;
-  controls.autoRotateSpeed = 1.2;
-
-  const clock = new THREE.Clock();
-  let isVisible = false;
-  const observer = new IntersectionObserver(([entry]) => {
-    isVisible = entry.isIntersecting;
-  });
-  observer.observe(canvas);
-
-  function animateContact() {
-    requestAnimationFrame(animateContact);
-    if (!isVisible) return;
-
-    const time = clock.getElapsedTime();
-    handleSceneResize(renderer, camera);
-
-    // Continuous elegant organic morphing
-    cyberKnot.rotation.x = time * 0.2;
-    cyberKnot.rotation.y = time * 0.3;
-
-    energyOrb.scale.setScalar(1 + Math.sin(time * 2.5) * 0.08);
-
-    // Dynamic cyber chromatic shift
-    const hue = (time * 0.05) % 1;
-    knotMat.color.setHSL(hue, 0.85, 0.55);
-    knotMat.emissive.setHSL((hue + 0.5) % 1, 0.8, 0.2);
-
-    controls.update(); // CRUCIAL for dampingFactor 0.05
-    renderer.render(scene, camera);
-  }
-  animateContact();
-}
-
-/* ==========================================================================
    SCENE ORCHESTRATION BOOTSTRAPPER
    ========================================================================== */
 export function initializePremium3DScenes() {
   console.log('🚀 Initializing Aether Premium 3D WebGL Web Engine...');
   // HERO scene canvas intentionally removed from DOM.
-  // Keep existing WebGL scenes for Tech Stack and Contact.
+  // Keep existing WebGL scene hook for Tech Stack.
   try {
     initHeroScene();
   } catch (err) {
@@ -707,11 +628,5 @@ export function initializePremium3DScenes() {
     initTechStackScene();
   } catch (err) {
     console.error('❌ Error initializing Tech Stack 3D Scene:', err);
-  }
-
-  try {
-    initContactScene();
-  } catch (err) {
-    console.error('❌ Error initializing Contact 3D Scene:', err);
   }
 }

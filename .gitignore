@@ -1,0 +1,3 @@
+# Local junction/symlink to certificates outside the repo (never commit)
+certs
+certs/

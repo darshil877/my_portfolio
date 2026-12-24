@@ -1122,3 +1122,581 @@ body {
     filter: blur(160px);
   }
 }
+
+/* ==========================================================================
+   CERTIFICATIONS & CREDENTIALS SECTION + ACCESSIBLE LIGHTBOX
+   ========================================================================== */
+
+/* Hide WhatsApp FAB while lightbox is open so it never overlaps controls */
+body.cred-lightbox-open #whatsapp-fab {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ---- Compact Certificate Cards ---- */
+.cred-cert-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cred-cert-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(139, 92, 246, 0.45);
+  box-shadow: 0 18px 36px -14px rgba(139, 92, 246, 0.35);
+}
+
+.cred-cert-thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0.5rem;
+  background: rgba(2, 6, 23, 0.72);
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.cred-cert-thumb:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: -2px;
+}
+
+.cred-cert-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0.45rem;
+  transition: transform 0.3s ease;
+}
+
+.cred-cert-card:hover .cred-cert-img {
+  transform: scale(1.03);
+}
+
+.cred-cert-zoom-hint {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e2e8f0;
+  background: rgba(3, 7, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.cred-cert-thumb:hover .cred-cert-zoom-hint,
+.cred-cert-thumb:focus-visible .cred-cert-zoom-hint {
+  opacity: 1;
+}
+
+.cred-cert-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 0.9rem 1rem 1rem;
+  gap: 0.4rem;
+}
+
+.cred-cert-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f8fafc;
+}
+
+.cred-cert-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #94a3b8;
+}
+
+.cred-cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+/* Shared accessible >=44px action buttons */
+.cred-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.cred-btn:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+.cred-btn-primary {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.85), rgba(59, 130, 246, 0.85));
+  border: 1px solid rgba(167, 139, 250, 0.55);
+  color: #ffffff;
+}
+
+.cred-btn-primary:hover {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.95), rgba(6, 182, 212, 0.9));
+  border-color: rgba(34, 211, 238, 0.7);
+  transform: translateY(-1px);
+}
+
+.cred-btn-ghost {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+}
+
+.cred-btn-ghost:hover {
+  background: rgba(6, 182, 212, 0.12);
+  border-color: rgba(34, 211, 238, 0.55);
+  color: #a5f3fc;
+}
+
+/* ---- Badges Row (centered, wrapping, natural shapes, no big card) ---- */
+.cred-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.25rem 1.5rem;
+}
+
+.cred-badge-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+}
+
+.cred-badge-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cred-badge-btn:hover,
+.cred-badge-btn:focus-visible {
+  transform: translateY(-4px) scale(1.04);
+  border-color: rgba(34, 211, 238, 0.65);
+  box-shadow: 0 12px 28px -10px rgba(6, 182, 212, 0.45);
+}
+
+.cred-badge-btn:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 3px;
+}
+
+.cred-badge-tile-square {
+  height: 120px;
+  width: 120px;
+  border-radius: 0.9rem;
+}
+
+.cred-badge-tile-circle {
+  height: 120px;
+  width: 120px;
+  border-radius: 9999px;
+  background: transparent;
+  border-color: transparent;
+  overflow: visible;
+}
+
+.cred-badge-tile-circle:hover,
+.cred-badge-tile-circle:focus-visible {
+  border-color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 10px 18px rgba(6, 182, 212, 0.45));
+}
+
+.cred-badge-tile-wide {
+  height: 120px;
+  width: auto;
+  min-width: 140px;
+  max-width: min(260px, calc(100vw - 2rem));
+  border-radius: 0.9rem;
+}
+
+.cred-badge-tile-wide.is-loaded {
+  min-width: 0;
+}
+
+.cred-badge-img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.cred-badge-tile-square .cred-badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cred-badge-tile-circle .cred-badge-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cred-badge-caption {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  text-align: center;
+  color: #cbd5e1;
+  max-width: 132px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.cred-badge-shape-wide .cred-badge-caption {
+  max-width: 185px;
+}
+
+/* On desktop hover-capable pointers: reveal badge title on hover/focus */
+@media (hover: hover) and (pointer: fine) {
+  .cred-badge-caption {
+    opacity: 0;
+    transform: translateY(-2px);
+    pointer-events: none;
+  }
+
+  .cred-badge-item:hover .cred-badge-caption,
+  .cred-badge-item:focus-within .cred-badge-caption {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* On mobile & touch devices: 90px badges, titles always visible, 2-3 per row */
+@media (max-width: 639px) {
+  .cred-badges-row {
+    gap: 1rem 0.75rem;
+  }
+
+  .cred-badge-tile-square,
+  .cred-badge-tile-circle {
+    height: 90px;
+    width: 90px;
+  }
+
+  .cred-badge-tile-wide {
+    height: 90px;
+    min-width: 110px;
+    max-width: calc(100vw - 2rem);
+  }
+
+  .cred-badge-tile-wide.is-loaded {
+    min-width: 0;
+  }
+
+  .cred-badge-caption {
+    font-size: 0.65rem;
+    max-width: 96px;
+  }
+
+  .cred-badge-shape-wide .cred-badge-caption {
+    max-width: 145px;
+  }
+}
+
+/* ---- Missing image placeholder ---- */
+.cred-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(6, 182, 212, 0.1));
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.cred-placeholder-badge {
+  padding: 0.4rem;
+}
+
+.cred-placeholder-icon {
+  width: 2rem;
+  height: 2rem;
+  color: #a78bfa;
+}
+
+.cred-placeholder-badge .cred-placeholder-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.cred-placeholder-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: #94a3b8;
+}
+
+/* ---- Accessible Lightbox ---- */
+.cred-lb-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  background: rgba(3, 7, 18, 0.88);
+  backdrop-filter: blur(14px);
+  overflow-y: auto;
+}
+
+@media (min-width: 640px) {
+  .cred-lb-backdrop {
+    padding: 1.5rem;
+  }
+}
+
+.cred-lb-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 960px;
+  max-height: calc(100dvh - 1.5rem);
+  border-radius: 1.25rem;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .cred-lb-dialog {
+    max-height: calc(100dvh - 3rem);
+  }
+}
+
+.cred-lb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.cred-lb-type-pill {
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: rgba(139, 92, 246, 0.18);
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  color: #ddd6fe;
+}
+
+.cred-lb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.cred-lb-icon-btn:hover,
+.cred-lb-icon-btn:focus-visible {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.cred-lb-icon-btn:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+.cred-lb-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 200px;
+  padding: 0.75rem 3.5rem;
+  background: rgba(2, 6, 23, 0.78);
+  overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  .cred-lb-stage {
+    padding: 0.65rem 3.5rem;
+  }
+
+  .cred-lb-nav-prev {
+    left: 0.25rem;
+  }
+
+  .cred-lb-nav-next {
+    right: 0.25rem;
+  }
+}
+
+.cred-lb-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  max-height: 62dvh;
+}
+
+.cred-lb-img {
+  display: block;
+  max-width: 100%;
+  max-height: 62dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 0.5rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.cred-lb-img-circle {
+  border-radius: 0;
+}
+
+.cred-lb-img-badge {
+  max-height: min(46dvh, 420px);
+}
+
+.cred-lb-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(3, 7, 18, 0.85);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.cred-lb-nav-prev {
+  left: 0.5rem;
+}
+
+.cred-lb-nav-next {
+  right: 0.5rem;
+}
+
+.cred-lb-nav-btn:hover,
+.cred-lb-nav-btn:focus-visible {
+  background: rgba(139, 92, 246, 0.4);
+  border-color: rgba(167, 139, 250, 0.75);
+}
+
+.cred-lb-nav-btn:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+.cred-lb-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .cred-lb-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+  }
+}
+
+.cred-lb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Mobile-safe spacing for narrow screens (320px-375px) */
+@media (max-width: 480px) {
+  #whatsapp-fab {
+    bottom: 1rem !important;
+    right: 1rem !important;
+    width: 3rem !important;
+    height: 3rem !important;
+  }
+
+  #hero {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 6rem;
+  }
+
+  #hero h1 {
+    font-size: clamp(2.15rem, 10.5vw, 3rem);
+    line-height: 1.1;
+  }
+}
