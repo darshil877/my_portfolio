@@ -87,7 +87,7 @@ window.CERTIFICATIONS_DATA = [
     title: "Deloitte-Cyber Job Simulation",
     issuer: "Deloitte",
     date: "2026",
-    image: "./assets/certificates/Deloitte-cyber-job-simulation.png",
+    image: "./assets/certificates/Deloitte-Cyber-Job-Simulation.png",
     pdf: "",
     verify: "",
     shape: ""
