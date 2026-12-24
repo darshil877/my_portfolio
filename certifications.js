@@ -1,8 +1,10 @@
 /* ==========================================================================
    Certifications & Credentials Renderer (certifications.js)
    --------------------------------------------------------------------------
-   Reads window.CERTIFICATIONS_DATA from certifications-data.js (no fetch),
-   calculates every count automatically, and uses window.SharedLightbox.
+   Reads window.CERTIFICATIONS_DATA, MAIN_CERTIFICATE_LIMIT, and
+   MAIN_BADGE_LIMIT from certifications-data.js (no fetch).
+   Uses window.SharedPortal for separate "All Certificates" and "All Badges"
+   views and window.SharedLightbox scoped strictly to the clicked group.
    ========================================================================== */
 (function () {
   'use strict';
@@ -14,6 +16,12 @@
 
   function hasPath(path) {
     return typeof path === 'string' && path.trim().length > 0;
+  }
+
+  function parseLimit(value, fallback) {
+    return typeof value === 'number' && isFinite(value) && value >= 0
+      ? Math.floor(value)
+      : fallback;
   }
 
   function buildMetaText(item) {
@@ -91,16 +99,18 @@
     return img;
   }
 
-  function openCredentialLightbox(orderedItems, index, triggerEl) {
-    if (!window.SharedLightbox) return;
+  function openGroupLightbox(groupItems, index, triggerEl, groupKind) {
+    if (!window.SharedLightbox || !Array.isArray(groupItems) || groupItems.length === 0) return;
+
+    var isBadgeGroup = groupKind === 'badge';
 
     window.SharedLightbox.open({
-      items: orderedItems,
+      items: groupItems,
       index: index,
       triggerEl: triggerEl,
       variant: 'credential',
-      ariaLabel: 'Credential preview',
-      closeLabel: 'Close credential preview',
+      ariaLabel: isBadgeGroup ? 'Badge preview' : 'Certificate preview',
+      closeLabel: isBadgeGroup ? 'Close badge preview' : 'Close certificate preview',
       onOpen: function () {
         if (typeof window.__pausePortfolioVideos === 'function') {
           window.__pausePortfolioVideos();
@@ -118,7 +128,7 @@
         attachImageWithFallback(refs.mediaEl, item.image, altText, 'cred-lb-img' + shapeClass, isBadge, true);
 
         if (refs.typeEl) refs.typeEl.textContent = isBadge ? 'Badge' : 'Certificate';
-        if (refs.titleEl) refs.titleEl.textContent = item.title || 'Untitled Credential';
+        if (refs.titleEl) refs.titleEl.textContent = item.title || (isBadge ? 'Untitled Badge' : 'Untitled Certificate');
 
         var metaText = buildMetaText(item);
         if (refs.metaEl) {
@@ -157,22 +167,128 @@
     });
   }
 
+  function createCertificateCard(item, listForLightbox, idx) {
+    var card = document.createElement('article');
+    card.className = 'cred-cert-card group';
+
+    var thumbBtn = document.createElement('button');
+    thumbBtn.type = 'button';
+    thumbBtn.className = 'cred-cert-thumb';
+    thumbBtn.setAttribute('aria-label', 'View certificate: ' + (item.title || 'Untitled'));
+    thumbBtn.addEventListener('click', function () {
+      openGroupLightbox(listForLightbox, idx, thumbBtn, 'certificate');
+    });
+
+    var altText = item.title
+      ? item.title + (item.issuer ? ' certificate from ' + item.issuer : '')
+      : 'Certificate preview';
+    attachImageWithFallback(thumbBtn, item.image, altText, 'cred-cert-img', false, false);
+
+    var zoomHint = document.createElement('span');
+    zoomHint.className = 'cred-cert-zoom-hint';
+    zoomHint.setAttribute('aria-hidden', 'true');
+    zoomHint.textContent = 'Preview';
+    thumbBtn.appendChild(zoomHint);
+
+    card.appendChild(thumbBtn);
+
+    var body = document.createElement('div');
+    body.className = 'cred-cert-body';
+
+    var titleEl = document.createElement('h4');
+    titleEl.className = 'cred-cert-title';
+    titleEl.textContent = item.title || 'Untitled Certificate';
+    body.appendChild(titleEl);
+
+    var metaText = buildMetaText(item);
+    if (metaText) {
+      var metaEl = document.createElement('p');
+      metaEl.className = 'cred-cert-meta';
+      metaEl.textContent = metaText;
+      body.appendChild(metaEl);
+    }
+
+    var actions = document.createElement('div');
+    actions.className = 'cred-cert-actions';
+
+    var viewBtn = document.createElement('button');
+    viewBtn.type = 'button';
+    viewBtn.className = 'cred-btn cred-btn-primary';
+    viewBtn.setAttribute('aria-label', 'View ' + (item.title || 'certificate'));
+    viewBtn.innerHTML =
+      '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>' +
+      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>' +
+      '</svg><span>View</span>';
+    viewBtn.addEventListener('click', function () {
+      openGroupLightbox(listForLightbox, idx, viewBtn, 'certificate');
+    });
+    actions.appendChild(viewBtn);
+
+    if (isSafeUrl(item.verify)) {
+      var verifyLink = document.createElement('a');
+      verifyLink.href = item.verify.trim();
+      verifyLink.target = '_blank';
+      verifyLink.rel = 'noopener noreferrer';
+      verifyLink.className = 'cred-btn cred-btn-ghost';
+      verifyLink.setAttribute('aria-label', 'Verify ' + (item.title || 'certificate') + ' (opens in new tab)');
+      verifyLink.innerHTML =
+        '<span>Verify</span>' +
+        '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>' +
+        '</svg>';
+      actions.appendChild(verifyLink);
+    }
+
+    body.appendChild(actions);
+    card.appendChild(body);
+    return card;
+  }
+
+  function createBadgeItem(item, listForLightbox, idx) {
+    var shape = (item.shape === 'circle' || item.shape === 'wide') ? item.shape : 'square';
+
+    var wrapper = document.createElement('div');
+    wrapper.className = 'cred-badge-item cred-badge-shape-' + shape;
+
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'cred-badge-btn cred-badge-tile-' + shape;
+    trigger.setAttribute('aria-label', (item.title || 'Badge') + (item.issuer ? ' — ' + item.issuer : ''));
+    trigger.setAttribute('title', item.title || 'View badge');
+    trigger.addEventListener('click', function () {
+      openGroupLightbox(listForLightbox, idx, trigger, 'badge');
+    });
+
+    var altText = item.title
+      ? item.title + (item.issuer ? ' badge from ' + item.issuer : '')
+      : 'Digital badge';
+    attachImageWithFallback(trigger, item.image, altText, 'cred-badge-img', true, false);
+
+    var caption = document.createElement('span');
+    caption.className = 'cred-badge-caption';
+    caption.textContent = item.title || 'Badge';
+
+    wrapper.appendChild(trigger);
+    wrapper.appendChild(caption);
+    return wrapper;
+  }
+
   function updateCredentialCounts(certificatesCount, badgesCount) {
     var total = certificatesCount + badgesCount;
+    var certsLabel = certificatesCount === 1 ? 'Certificate' : 'Certificates';
+    var badgesLabel = badgesCount === 1 ? 'Badge' : 'Badges';
 
-    var certsCountEl = document.getElementById('certificates-count');
-    var badgesCountEl = document.getElementById('badges-count');
-    var totalCountEl = document.getElementById('credentials-total-count');
     var certsLabelEl = document.getElementById('certificates-label');
     var badgesLabelEl = document.getElementById('badges-label');
+    var certsPortalLabelEl = document.getElementById('certificates-portal-label');
+    var badgesPortalLabelEl = document.getElementById('badges-portal-label');
 
-    if (certsCountEl) certsCountEl.textContent = String(certificatesCount);
-    if (badgesCountEl) badgesCountEl.textContent = String(badgesCount);
-    if (totalCountEl) totalCountEl.textContent = String(total);
-    if (certsLabelEl) certsLabelEl.textContent = certificatesCount === 1 ? 'Certificate' : 'Certificates';
-    if (badgesLabelEl) badgesLabelEl.textContent = badgesCount === 1 ? 'Badge' : 'Badges';
+    if (certsLabelEl) certsLabelEl.textContent = certsLabel;
+    if (badgesLabelEl) badgesLabelEl.textContent = badgesLabel;
+    if (certsPortalLabelEl) certsPortalLabelEl.textContent = certsLabel;
+    if (badgesPortalLabelEl) badgesPortalLabelEl.textContent = badgesLabel;
 
-    // Also update any element tagged with data-cred-count="total|certificates|badges"
     document.querySelectorAll('[data-cred-count]').forEach(function (el) {
       var kind = el.getAttribute('data-cred-count');
       if (kind === 'certificates') el.textContent = String(certificatesCount);
@@ -193,6 +309,11 @@
     var badgesBlock = document.getElementById('badges-subsection');
     var emptyEl = document.getElementById('credentials-empty');
 
+    var moreCertsWrap = document.getElementById('view-more-certificates-wrap');
+    var moreCertsBtn = document.getElementById('view-more-certificates');
+    var moreBadgesWrap = document.getElementById('view-more-badges-wrap');
+    var moreBadgesBtn = document.getElementById('view-more-badges');
+
     if (!certsGrid || !badgesRow) return;
 
     var certificates = [];
@@ -202,128 +323,95 @@
       else badges.push(item);
     });
 
-    var orderedItems = certificates.concat(badges);
+    var certLimit = parseLimit(window.MAIN_CERTIFICATE_LIMIT, certificates.length);
+    var badgeLimit = parseLimit(window.MAIN_BADGE_LIMIT, badges.length);
 
-    // Calculate every displayed count strictly from CERTIFICATIONS_DATA
+    var mainCertificates = certificates.slice(0, certLimit);
+    var mainBadges = badges.slice(0, badgeLimit);
+
+    // Totals always include hidden items
     updateCredentialCounts(certificates.length, badges.length);
 
-    if (emptyEl) emptyEl.classList.toggle('hidden', orderedItems.length > 0);
+    if (emptyEl) emptyEl.classList.toggle('hidden', certificates.length + badges.length > 0);
     if (certsBlock) certsBlock.classList.toggle('hidden', certificates.length === 0);
     if (badgesBlock) badgesBlock.classList.toggle('hidden', badges.length === 0);
 
+    // Render main section groups separately
     certsGrid.innerHTML = '';
+    mainCertificates.forEach(function (item, idx) {
+      certsGrid.appendChild(createCertificateCard(item, mainCertificates, idx));
+    });
+
     badgesRow.innerHTML = '';
-
-    // ---- Render Certificate Cards ----
-    certificates.forEach(function (item, localIdx) {
-      var globalIndex = localIdx;
-      var card = document.createElement('article');
-      card.className = 'cred-cert-card group';
-
-      var thumbBtn = document.createElement('button');
-      thumbBtn.type = 'button';
-      thumbBtn.className = 'cred-cert-thumb';
-      thumbBtn.setAttribute('aria-label', 'View certificate: ' + (item.title || 'Untitled'));
-      thumbBtn.addEventListener('click', function () {
-        openCredentialLightbox(orderedItems, globalIndex, thumbBtn);
-      });
-
-      var altText = item.title
-        ? item.title + (item.issuer ? ' certificate from ' + item.issuer : '')
-        : 'Certificate preview';
-      attachImageWithFallback(thumbBtn, item.image, altText, 'cred-cert-img', false, false);
-
-      var zoomHint = document.createElement('span');
-      zoomHint.className = 'cred-cert-zoom-hint';
-      zoomHint.setAttribute('aria-hidden', 'true');
-      zoomHint.textContent = 'Preview';
-      thumbBtn.appendChild(zoomHint);
-
-      card.appendChild(thumbBtn);
-
-      var body = document.createElement('div');
-      body.className = 'cred-cert-body';
-
-      var titleEl = document.createElement('h4');
-      titleEl.className = 'cred-cert-title';
-      titleEl.textContent = item.title || 'Untitled Certificate';
-      body.appendChild(titleEl);
-
-      var metaText = buildMetaText(item);
-      if (metaText) {
-        var metaEl = document.createElement('p');
-        metaEl.className = 'cred-cert-meta';
-        metaEl.textContent = metaText;
-        body.appendChild(metaEl);
-      }
-
-      var actions = document.createElement('div');
-      actions.className = 'cred-cert-actions';
-
-      var viewBtn = document.createElement('button');
-      viewBtn.type = 'button';
-      viewBtn.className = 'cred-btn cred-btn-primary';
-      viewBtn.setAttribute('aria-label', 'View ' + (item.title || 'certificate'));
-      viewBtn.innerHTML =
-        '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">' +
-        '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>' +
-        '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>' +
-        '</svg><span>View</span>';
-      viewBtn.addEventListener('click', function () {
-        openCredentialLightbox(orderedItems, globalIndex, viewBtn);
-      });
-      actions.appendChild(viewBtn);
-
-      if (isSafeUrl(item.verify)) {
-        var verifyLink = document.createElement('a');
-        verifyLink.href = item.verify.trim();
-        verifyLink.target = '_blank';
-        verifyLink.rel = 'noopener noreferrer';
-        verifyLink.className = 'cred-btn cred-btn-ghost';
-        verifyLink.setAttribute('aria-label', 'Verify ' + (item.title || 'certificate') + ' (opens in new tab)');
-        verifyLink.innerHTML =
-          '<span>Verify</span>' +
-          '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">' +
-          '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>' +
-          '</svg>';
-        actions.appendChild(verifyLink);
-      }
-
-      body.appendChild(actions);
-      card.appendChild(body);
-      certsGrid.appendChild(card);
+    mainBadges.forEach(function (item, idx) {
+      badgesRow.appendChild(createBadgeItem(item, mainBadges, idx));
     });
 
-    // ---- Render Badges Row ----
-    badges.forEach(function (item, localIdx) {
-      var globalIndex = certificates.length + localIdx;
-      var shape = (item.shape === 'circle' || item.shape === 'wide') ? item.shape : 'square';
+    // Show each "View More" button only when its group exceeds its limit
+    if (moreCertsWrap) {
+      moreCertsWrap.classList.toggle('hidden', certificates.length <= certLimit);
+    }
+    if (moreBadgesWrap) {
+      moreBadgesWrap.classList.toggle('hidden', badges.length <= badgeLimit);
+    }
 
-      var wrapper = document.createElement('div');
-      wrapper.className = 'cred-badge-item cred-badge-shape-' + shape;
-
-      var trigger = document.createElement('button');
-      trigger.type = 'button';
-      trigger.className = 'cred-badge-btn cred-badge-tile-' + shape;
-      trigger.setAttribute('aria-label', (item.title || 'Badge') + (item.issuer ? ' — ' + item.issuer : ''));
-      trigger.setAttribute('title', item.title || 'View badge');
-      trigger.addEventListener('click', function () {
-        openCredentialLightbox(orderedItems, globalIndex, trigger);
+    // Wire separate All Certificates portal (reuses SharedPortal)
+    if (window.SharedPortal && moreCertsBtn) {
+      var certsPortalGrid = document.getElementById('certificates-portal-grid');
+      var certsPortal = window.SharedPortal.create({
+        id: 'certificates-portal',
+        portalEl: document.getElementById('certificates-portal'),
+        closeBtnEl: document.getElementById('certificates-portal-close'),
+        backdropEl: document.getElementById('certificates-portal-backdrop'),
+        scrollEl: document.getElementById('certificates-portal-scroll'),
+        onClosed: function () {
+          if (certsPortalGrid) certsPortalGrid.innerHTML = '';
+        }
       });
 
-      var altText = item.title
-        ? item.title + (item.issuer ? ' badge from ' + item.issuer : '')
-        : 'Digital badge';
-      attachImageWithFallback(trigger, item.image, altText, 'cred-badge-img', true, false);
+      if (certsPortal && certsPortalGrid) {
+        moreCertsBtn.addEventListener('click', function () {
+          certsPortal.open(moreCertsBtn, function () {
+            if (typeof window.__pausePortfolioVideos === 'function') {
+              window.__pausePortfolioVideos();
+            }
+            certsPortalGrid.innerHTML = '';
+            certificates.forEach(function (item, idx) {
+              certsPortalGrid.appendChild(createCertificateCard(item, certificates, idx));
+            });
+          });
+        });
+      }
+    }
 
-      var caption = document.createElement('span');
-      caption.className = 'cred-badge-caption';
-      caption.textContent = item.title || 'Badge';
+    // Wire separate All Badges portal (reuses SharedPortal)
+    if (window.SharedPortal && moreBadgesBtn) {
+      var badgesPortalRow = document.getElementById('badges-portal-row');
+      var badgesPortal = window.SharedPortal.create({
+        id: 'badges-portal',
+        portalEl: document.getElementById('badges-portal'),
+        closeBtnEl: document.getElementById('badges-portal-close'),
+        backdropEl: document.getElementById('badges-portal-backdrop'),
+        scrollEl: document.getElementById('badges-portal-scroll'),
+        onClosed: function () {
+          if (badgesPortalRow) badgesPortalRow.innerHTML = '';
+        }
+      });
 
-      wrapper.appendChild(trigger);
-      wrapper.appendChild(caption);
-      badgesRow.appendChild(wrapper);
-    });
+      if (badgesPortal && badgesPortalRow) {
+        moreBadgesBtn.addEventListener('click', function () {
+          badgesPortal.open(moreBadgesBtn, function () {
+            if (typeof window.__pausePortfolioVideos === 'function') {
+              window.__pausePortfolioVideos();
+            }
+            badgesPortalRow.innerHTML = '';
+            badges.forEach(function (item, idx) {
+              badgesPortalRow.appendChild(createBadgeItem(item, badges, idx));
+            });
+          });
+        });
+      }
+    }
   }
 
   // ---- Mobile Navigation Drawer Toggle ----

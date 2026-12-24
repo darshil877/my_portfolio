@@ -1705,11 +1705,14 @@ body.cred-lightbox-open #whatsapp-fab {
    PROJECTS PORTAL, FILTER PILLS & SHARED PROJECT LIGHTBOX STYLES
    ========================================================================== */
 
-/* Hide WhatsApp FAB whenever EITHER the lightbox OR the All Projects portal is open */
-body.projects-portal-open #whatsapp-fab {
+/* Hide WhatsApp FAB instantly whenever ANY expanded portal OR lightbox is open */
+body.portal-overlay-open #whatsapp-fab,
+body.projects-portal-open #whatsapp-fab,
+body.cred-lightbox-open #whatsapp-fab {
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
+  transition: none !important;
 }
 
 /* Project card keyboard focus & touch hover hint behavior */

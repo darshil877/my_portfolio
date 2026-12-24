@@ -118,8 +118,11 @@
 
     document.body.classList.remove('cred-lightbox-open');
 
-    // Keep body scroll locked if the All Projects portal is still open underneath
-    if (!document.body.classList.contains('projects-portal-open')) {
+    // Keep body scroll locked if any expanded portal is still open underneath
+    var portalOpen =
+      document.body.classList.contains('portal-overlay-open') ||
+      document.body.classList.contains('projects-portal-open');
+    if (!portalOpen) {
       document.body.style.overflow = previousBodyOverflow;
     }
 
@@ -286,7 +289,10 @@
     isOpenFlag = true;
 
     if (!wasAlreadyOpen) {
-      if (!document.body.classList.contains('projects-portal-open')) {
+      var portalAlreadyOpen =
+        document.body.classList.contains('portal-overlay-open') ||
+        document.body.classList.contains('projects-portal-open');
+      if (!portalAlreadyOpen) {
         previousBodyOverflow = document.body.style.overflow;
       }
       document.body.style.overflow = 'hidden';

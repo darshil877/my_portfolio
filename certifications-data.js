@@ -36,6 +36,13 @@
    - shape:  For badges: "square", "circle", or "wide".
              (For certificates you can leave it as "" or omit it.)
 
+   HOW TO CONTROL HOW MANY SHOW ON THE MAIN PAGE:
+   - MAIN_CERTIFICATE_LIMIT sets how many certificates show on the main page.
+     If you add more than that, a "View More Certificates" button appears automatically.
+   - MAIN_BADGE_LIMIT sets how many badges show on the main page.
+     If you add more than that, a "View More Badges" button appears automatically.
+   - The counts at the top of the section always show your TOTAL, including hidden ones.
+
    COPY-PASTE TEMPLATE:
    {
      type: "certificate", // or "badge"
@@ -48,6 +55,10 @@
      shape: "" // badges only: "square", "circle", or "wide"
    },
    ========================================================================== */
+
+// How many certificates / badges show on the main page before "View More" appears
+window.MAIN_CERTIFICATE_LIMIT = 3;
+window.MAIN_BADGE_LIMIT = 6;
 
 window.CERTIFICATIONS_DATA = [
   // ---- Certificates (3 columns desktop, 2 tablet, 1 mobile) ----

@@ -781,6 +781,12 @@
           <span class="text-[11px] font-mono text-slate-500">Tap to preview</span>
         </div>
         <div id="certificates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto"></div>
+        <div id="view-more-certificates-wrap" class="hidden text-center pt-4">
+          <button id="view-more-certificates" type="button"
+            class="min-h-[44px] font-mono text-xs uppercase tracking-widest text-cyan-400 border border-cyan-500/30 bg-cyan-500/5 px-6 py-3 rounded-xl transition-all hover:bg-cyan-500/15 inline-flex items-center justify-center">
+            [ View More Certificates .sys ]
+          </button>
+        </div>
       </div>
 
       <!-- B) Badges Row (centered wrapping row preserving natural shape) -->
@@ -793,8 +799,80 @@
           <span class="text-[11px] font-mono text-slate-500">Tap to enlarge</span>
         </div>
         <div id="badges-row" class="cred-badges-row"></div>
+        <div id="view-more-badges-wrap" class="hidden text-center pt-4">
+          <button id="view-more-badges" type="button"
+            class="min-h-[44px] font-mono text-xs uppercase tracking-widest text-cyan-400 border border-cyan-500/30 bg-cyan-500/5 px-6 py-3 rounded-xl transition-all hover:bg-cyan-500/15 inline-flex items-center justify-center">
+            [ View More Badges .sys ]
+          </button>
+        </div>
       </div>
 
+    </div>
+  </section>
+
+  <!-- Expanded Portal: All Certificates (reuses SharedPortal + same styles as Projects portal) -->
+  <section id="certificates-portal" class="projects-portal hidden fixed inset-0 z-[9999]" role="dialog"
+    aria-modal="true" aria-labelledby="certificates-portal-title" aria-hidden="true">
+    <div id="certificates-portal-backdrop" class="projects-portal-backdrop"></div>
+    <div id="certificates-portal-scroll" class="projects-portal-panel relative h-full overflow-y-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-6 sm:space-y-8">
+        <div class="flex items-start sm:items-center justify-between gap-4">
+          <div class="space-y-2 sm:space-y-3 min-w-0">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-mono">
+              <span>// ALL VERIFIED CERTIFICATES</span>
+            </div>
+            <h2 id="certificates-portal-title" class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+              All <span
+                class="bg-gradient-to-r from-purple-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent">Certificates</span>
+            </h2>
+            <p class="font-mono text-xs text-slate-400">
+              <span id="certificates-portal-count" data-cred-count="certificates" class="text-white font-bold"></span>
+              <span id="certificates-portal-label">Certificates</span> total
+            </p>
+          </div>
+
+          <button id="certificates-portal-close" type="button"
+            class="btn-premium-glow min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl text-xs font-bold font-mono text-white uppercase tracking-wider shadow-lg shadow-purple-500/25 shrink-0 inline-flex items-center justify-center">
+            Close ↩
+          </button>
+        </div>
+
+        <div id="certificates-portal-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Expanded Portal: All Badges (reuses SharedPortal + same styles as Projects portal) -->
+  <section id="badges-portal" class="projects-portal hidden fixed inset-0 z-[9999]" role="dialog"
+    aria-modal="true" aria-labelledby="badges-portal-title" aria-hidden="true">
+    <div id="badges-portal-backdrop" class="projects-portal-backdrop"></div>
+    <div id="badges-portal-scroll" class="projects-portal-panel relative h-full overflow-y-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-14 space-y-6 sm:space-y-8">
+        <div class="flex items-start sm:items-center justify-between gap-4">
+          <div class="space-y-2 sm:space-y-3 min-w-0">
+            <div
+              class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono">
+              <span>// ALL DIGITAL BADGES</span>
+            </div>
+            <h2 id="badges-portal-title" class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+              All <span
+                class="bg-gradient-to-r from-cyan-400 via-purple-400 to-fuchsia-400 bg-clip-text text-transparent">Badges</span>
+            </h2>
+            <p class="font-mono text-xs text-slate-400">
+              <span id="badges-portal-count" data-cred-count="badges" class="text-white font-bold"></span>
+              <span id="badges-portal-label">Badges</span> total
+            </p>
+          </div>
+
+          <button id="badges-portal-close" type="button"
+            class="btn-premium-glow min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl text-xs font-bold font-mono text-white uppercase tracking-wider shadow-lg shadow-purple-500/25 shrink-0 inline-flex items-center justify-center">
+            Close ↩
+          </button>
+        </div>
+
+        <div id="badges-portal-row" class="cred-badges-row py-4"></div>
+      </div>
     </div>
   </section>
 
@@ -978,7 +1056,8 @@
     </div>
   </footer>
 
-  <!-- Shared lightbox + Certifications data & renderer (plain scripts so local file:// preview works too) -->
+  <!-- Shared portal + lightbox + Certifications data & renderer (plain scripts so local file:// preview works too) -->
+  <script src="./shared-portal.js" defer></script>
   <script src="./shared-lightbox.js" defer></script>
   <script src="./certifications-data.js" defer></script>
   <script src="./certifications.js" defer></script>

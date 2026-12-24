@@ -642,11 +642,23 @@ async function initProjectsPortalWorkflow() {
   let allProjects = [];
   let activeCategory = 'All';
   let filteredProjects = [];
-  let isPortalOpen = false;
-  let savedScrollY = 0;
-  let pushedPortalHistory = false;
-  let ignoreNextPortalPopstate = false;
-  let closeTimer = null;
+
+  if (!window.SharedPortal) return;
+
+  const portalController = window.SharedPortal.create({
+    id: 'projects-portal',
+    portalEl: portal,
+    closeBtnEl: closeBtn,
+    backdropEl: portalBackdrop,
+    scrollEl: portalScroll,
+    onClosing: () => pauseAllPortfolioVideos(),
+    onClosed: () => {
+      portalGrid.innerHTML = '';
+      resumeHeroVideoIfVisible();
+    }
+  });
+
+  if (!portalController) return;
 
   const getCategoryCount = (cat) => {
     if (cat === 'All') return allProjects.length;
@@ -712,111 +724,27 @@ async function initProjectsPortalWorkflow() {
     portalGrid.classList.add('is-filtering');
     setTimeout(() => {
       populate();
-      if (portalScroll) portalScroll.scrollTop = 0;
+      portalController.scrollToTop();
       requestAnimationFrame(() => portalGrid.classList.remove('is-filtering'));
     }, 140);
   };
 
-  const openPortal = async () => {
-    if (isPortalOpen) return;
-    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
-
-    const mod = await import('./projects-config.js');
-    allProjects = Array.isArray(mod.PROJECTS_CONFIG) ? mod.PROJECTS_CONFIG : [];
-
-    // Ensure activeCategory still has items
-    if (activeCategory !== 'All' && getCategoryCount(activeCategory) === 0) {
-      activeCategory = 'All';
-    }
-
-    savedScrollY = window.scrollY || window.pageYOffset || 0;
-    isPortalOpen = true;
-    pauseAllPortfolioVideos({ includeHero: true });
-
-    document.body.classList.add('projects-portal-open');
-    document.body.style.overflow = 'hidden';
-
-    renderFilterPills();
-    renderFilteredGrid(false);
-
-    portal.classList.remove('hidden');
-    portal.setAttribute('aria-hidden', 'false');
-    if (portalScroll) portalScroll.scrollTop = 0;
-
+  trigger.addEventListener('click', async (e) => {
+    e.preventDefault();
+    if (portalController.isOpen()) return;
     try {
-      history.pushState({ __portfolioOverlay: 'portal' }, '');
-      pushedPortalHistory = true;
-    } catch {
-      pushedPortalHistory = false;
-    }
-
-    requestAnimationFrame(() => {
-      portal.classList.add('is-open');
-      closeBtn.focus();
-    });
-  };
-
-  const closePortal = (fromPopstate = false) => {
-    if (!isPortalOpen) return;
-    isPortalOpen = false;
-
-    portal.classList.remove('is-open');
-    portal.setAttribute('aria-hidden', 'true');
-    pauseAllPortfolioVideos();
-
-    if (!fromPopstate && pushedPortalHistory) {
-      pushedPortalHistory = false;
-      ignoreNextPortalPopstate = true;
-      try {
-        history.back();
-      } catch {
-        ignoreNextPortalPopstate = false;
+      const mod = await import('./projects-config.js');
+      allProjects = Array.isArray(mod.PROJECTS_CONFIG) ? mod.PROJECTS_CONFIG : [];
+      if (activeCategory !== 'All' && getCategoryCount(activeCategory) === 0) {
+        activeCategory = 'All';
       }
-    } else if (fromPopstate) {
-      pushedPortalHistory = false;
-    }
-
-    closeTimer = setTimeout(() => {
-      portal.classList.add('hidden');
-      portalGrid.innerHTML = '';
-      document.body.classList.remove('projects-portal-open');
-      if (!(window.SharedLightbox && window.SharedLightbox.isOpen())) {
-        document.body.style.overflow = '';
-      }
-      window.scrollTo({ top: savedScrollY, behavior: 'instant' });
-      resumeHeroVideoIfVisible();
-      if (trigger && typeof trigger.focus === 'function') trigger.focus();
-    }, 240);
-  };
-
-  trigger.addEventListener('click', (e) => {
-    e.preventDefault();
-    openPortal().catch(console.error);
-  });
-
-  closeBtn.addEventListener('click', () => closePortal(false));
-
-  if (portalBackdrop) {
-    portalBackdrop.addEventListener('click', () => closePortal(false));
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !isPortalOpen) return;
-    // SharedLightbox handles Escape in capture phase first; guard again just in case
-    if (window.SharedLightbox && window.SharedLightbox.isOpen()) return;
-    e.preventDefault();
-    closePortal(false);
-  });
-
-  window.addEventListener('popstate', (e) => {
-    if (ignoreNextPortalPopstate) {
-      ignoreNextPortalPopstate = false;
-      return;
-    }
-    // If history popped back to the portal state (from closing a stacked lightbox), keep portal open
-    if (e.state && e.state.__portfolioOverlay === 'portal') return;
-    if (isPortalOpen && !(window.SharedLightbox && window.SharedLightbox.isOpen())) {
-      closePortal(true);
+      portalController.open(trigger, () => {
+        pauseAllPortfolioVideos({ includeHero: true });
+        renderFilterPills();
+        renderFilteredGrid(false);
+      });
+    } catch (err) {
+      console.error(err);
     }
   });
 }
