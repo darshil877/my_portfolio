@@ -84,6 +84,16 @@ window.CERTIFICATIONS_DATA = [
   },
   {
     type: "certificate",
+    title: "Deloitte-Cyber Job Simulation",
+    issuer: "Deloitte",
+    date: "2026",
+    image: "./assets/certificates/deloitte-cyber-job-simulation.webp",
+    pdf: "",
+    verify: "",
+    shape: ""
+  },
+  {
+    type: "certificate",
     title: "Omnikon National Hackathon 2026 (Participation)",
     issuer: "Omnikon via Unstop",
     date: "2026",
